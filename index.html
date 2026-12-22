@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Kartu Ucapan Ulang Tahun</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Dancing+Script:wght@600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="ultah.css"></head>
+<body class="pg"><div id="root"><p class="mut c">Memuat…</p></div>
+<script src="ultah.js"></script>
+<script>
+let cards=[],opened=false,loaded=false;
+function render(){
+  const h=location.hash.slice(1);
+  if(!loaded){root.innerHTML='<p class="mut c">Memuat…</p>';return}
+  if(!h){root.innerHTML='<p class="mut c">Buka tautan kartu yang dikirimkan kepadamu 🎂</p>';return}
+  const c=cards.find(x=>x.id===h);
+  if(!c){root.innerHTML='<p class="mut c">Kartu tidak ditemukan.</p>';return}
+  if(opened){
+    root.innerHTML='';renderCard(c,root);
+    root.insertAdjacentHTML('beforeend','<button class="mus" id="mus" aria-label="Musik"></button>');muBtn();
+    $('#mus').onclick=()=>{musicOn?stopMusic():startMusic(c.music);muBtn()};
+    return;
+  }
+  root.innerHTML=`<div class="stage"><div class="env" id="env"><div class="in"><div class="flap"><span class="seal">✦</span></div><div class="stamp">🎂</div><small>WE CELEBRATE YOU</small><div class="mc">Happy Birthday</div><div class="santa">🎈🎁🎈</div><div class="to">Untuk: ${esc(c.name)}</div></div></div><button class="btn big" id="open">Open ✉</button></div>`;
+  $('#open').onclick=()=>{startMusic(c.music);confetti();$('#open').classList.add('hide');$('#env').classList.add('go');setTimeout(()=>$('#env').classList.add('out'),1000);setTimeout(()=>{opened=true;render();confetti()},1600)};
+}
+addEventListener('hashchange',()=>{stopMusic();opened=false;render()});
+(async()=>{try{cards=(await(await fetch('ultah.json?'+Date.now())).json()).cards||[]}catch(e){}loaded=true;render()})();
+</script></body></html>
